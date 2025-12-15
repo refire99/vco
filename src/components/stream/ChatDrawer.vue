@@ -7,6 +7,7 @@
   
   const props = defineProps({
     streamId: String,
+    streamKey: String,
     fullscreen: Boolean,
   });
   
@@ -14,9 +15,11 @@
   const messageInput = ref("");
   const paidMode = ref(false);
   const socket = ref(null);
+  const connectionError = ref(null);
   const scroller = ref(null);
   const autoScroll = ref(true);
   const userStore = useUserStore();
+  const connecting = ref(false);
   
   const sendMessage = (paid = false) => {
     if (!messageInput.value.trim()) return;
@@ -51,21 +54,40 @@
     });
   };
   
-  onMounted(() => {
-    socket.value = connectToChat(props.streamId);
-    const listener = (event) => {
-      messages.value = [...messages.value, event.data];
-    };
-    socket.value.addEventListener("message", listener);
-    watch(
-      () => messages.value.length,
-      () => ensureAutoScroll(),
-    );
-    onUnmounted(() => {
-      socket.value?.removeEventListener("message", listener);
-      socket.value?.close();
-    });
-  });
+  const connect = () => {
+    if (connecting.value) return;
+    connecting.value = true;
+    connectionError.value = null;
+    socket.value?.close();
+    messages.value = [];
+
+    try {
+      const effectiveKey = props.streamKey || props.streamId;
+      socket.value = connectToChat(effectiveKey);
+      const listener = (event) => {
+        messages.value = [...messages.value, event.data];
+      };
+      socket.value.addEventListener("message", listener);
+      watch(
+        () => messages.value.length,
+        () => ensureAutoScroll(),
+      );
+      onUnmounted(() => {
+        socket.value?.removeEventListener("message", listener);
+        socket.value?.close();
+      });
+    } catch (error) {
+      connectionError.value = error?.message ?? "Не удалось подключиться к чату";
+    } finally {
+      connecting.value = false;
+    }
+  };
+
+  onMounted(connect);
+  watch(
+    () => [props.streamId, props.streamKey],
+    () => connect(),
+  );
   
   const onScroll = () => {
     if (!scroller.value) return;
@@ -83,7 +105,11 @@
       <span class="font-semibold">Чат</span>
       <span class="text-white/50">{{ messages.length }}</span>
     </header>
+    <div v-if="connectionError" class="p-4 text-sm text-red-300">
+      {{ connectionError }}
+    </div>
     <div
+      v-else
       ref="scroller"
       class="flex-1 space-y-2 overflow-y-auto overflow-x-hidden p-4 min-h-0"
       @scroll.passive="onScroll"

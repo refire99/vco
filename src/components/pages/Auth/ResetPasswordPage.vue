@@ -13,7 +13,7 @@ const step = ref(1);
 const sessionId = ref(null);
 const email = ref("");
 
-const handleStep1 = async (value: string) => {
+const handleStep1 = async (value) => {
   email.value = value;
   const response = await auth.requestPasswordReset(value);
   sessionId.value = response.sessionId;
@@ -24,14 +24,14 @@ const handleStep1 = async (value: string) => {
   step.value = 2;
 };
 
-const handleStep2 = async (code: string) => {
+const handleStep2 = async (code) => {
   if (!sessionId.value) return;
   await auth.verifyPasswordCode(sessionId.value, code);
   ui.pushToast({ message: "Код подтверждён", type: "success" });
   step.value = 3;
 };
 
-const handleStep3 = async (password: string) => {
+const handleStep3 = async (password) => {
   if (!sessionId.value) return;
   await auth.confirmPassword(sessionId.value, password);
   ui.pushToast({ message: "Пароль обновлён", type: "success" });
@@ -49,7 +49,7 @@ const handleStep3 = async (password: string) => {
         v-else-if="step === 2"
         key="s2"
         @submit="handleStep2"
-      @resend="() => auth.requestPasswordReset(email)"
+        @resend="() => auth.requestPasswordReset(email.value)"
       />
       <ResetPasswordStep3 v-else key="s3" @submit="handleStep3" />
     </transition>

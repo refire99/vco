@@ -1,26 +1,67 @@
-import { simulate } from "./api";
-import { mockServer } from "./mockServer";
+import { apiRequest } from "./api";
 
-export const fetchStreams = (params) => simulate(() => mockServer.fetchStreams(params));
+export const fetchStreams = (params = {}) =>
+  apiRequest({
+    type: "streams",
+    action: "list",
+    method: "GET",
+    query: params,
+  });
 
 export const fetchStreamDetail = (id) =>
-  simulate(() => mockServer.fetchStreamById(id));
+  apiRequest({
+    type: "streams",
+    action: "details",
+    method: "GET",
+    query: { streamId: id },
+  });
 
 export const fetchTopStreamers = () =>
-  simulate(() => mockServer.fetchTopStreamers());
+  apiRequest({
+    type: "streams",
+    action: "top_streamers",
+    method: "GET",
+  });
 
 export const fetchCategories = () =>
-  simulate(() => mockServer.fetchCategories());
+  apiRequest({
+    type: "streams",
+    action: "categories",
+    method: "GET",
+  });
 
 export const fetchStreamerProfile = (nickname) =>
-  simulate(() => mockServer.fetchStreamerProfile(nickname));
+  apiRequest({
+    type: "streamers",
+    action: "profile",
+    method: "GET",
+    query: { nickname },
+  });
 
-export const createClip = (streamId) =>
-  simulate(() => mockServer.createClip(streamId));
+export const createClip = (streamId, duration = 30) =>
+  apiRequest({
+    type: "streams",
+    action: "clips_create",
+    method: "POST",
+    query: { streamId },
+    data: { duration },
+  });
 
-export const fetchStreamKey = () =>
-  simulate(() => mockServer.fetchStreamKey());
+// API публично не предоставляет отдельные эндпоинты для получения/ротации stream key.
+// Возвращаем предсказуемый ответ, чтобы UI не падал.
+export const fetchStreamKey = async () => ({
+  key: "stream-key-unavailable-in-public-api",
+});
 
-export const regenerateStreamKey = () =>
-  simulate(() => mockServer.regenerateStreamKey());
+export const regenerateStreamKey = async () => ({
+  key: "stream-key-unavailable-in-public-api",
+});
+
+export const createStream = (payload) =>
+  apiRequest({
+    type: "streams",
+    action: "create",
+    method: "POST",
+    data: payload,
+  });
 

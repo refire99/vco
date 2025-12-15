@@ -1,24 +1,56 @@
-import { simulate } from "./api";
-import { mockServer } from "./mockServer";
+import { apiRequest } from "./api";
 
-export const register = (payload) => simulate(() => mockServer.register(payload));
+export const register = (payload) =>
+  apiRequest({
+    type: "auth",
+    action: "register",
+    method: "POST",
+    data: payload,
+  });
 
 export const login = (payload) =>
-  simulate(() => mockServer.login(payload));
+  apiRequest({
+    type: "auth",
+    action: "login",
+    method: "POST",
+    data: payload,
+  });
 
-export const logout = async () => simulate(async () => ({ ok: true }));
+export const logout = () =>
+  apiRequest({
+    type: "auth",
+    action: "logout",
+    method: "POST",
+  });
 
 export const fetchProfile = () =>
-  simulate(() =>
-    mockServer.fetchProfile(localStorage.getItem("voooch_token") ?? undefined),
-  );
+  apiRequest({
+    type: "auth",
+    action: "profile",
+    method: "GET",
+  });
 
 export const requestPasswordReset = (email) =>
-  simulate(() => mockServer.requestPasswordReset(email));
+  apiRequest({
+    type: "auth",
+    action: "password_reset_request",
+    method: "POST",
+    data: { email },
+  });
 
 export const verifyPasswordCode = (sessionId, code) =>
-  simulate(() => mockServer.verifyPasswordCode(sessionId, code));
+  apiRequest({
+    type: "auth",
+    action: "password_reset_verify",
+    method: "POST",
+    data: { sessionId, code },
+  });
 
 export const confirmPassword = (sessionId, newPassword) =>
-  simulate(() => mockServer.confirmPassword(sessionId, newPassword));
+  apiRequest({
+    type: "auth",
+    action: "password_reset_confirm",
+    method: "POST",
+    data: { sessionId, newPassword },
+  });
 

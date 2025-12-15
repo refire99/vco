@@ -24,7 +24,10 @@ onMounted(async () => {
       />
       <StreamTabs />
     </div>
-    <ChatDrawer :stream-id="stream.id" />
+    <ChatDrawer
+      :stream-id="stream.id"
+      :stream-key="stream.streamKey || stream.id"
+    />
   </section>
   <p v-else class="text-white/60">Загрузка стрима...</p>
 </template>
